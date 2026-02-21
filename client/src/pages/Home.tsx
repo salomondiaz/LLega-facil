@@ -12,16 +12,18 @@ import {
   Activity,
   Layers,
   Compass,
-  CornerUpRight
+  CornerUpRight,
+  Navigation,
+  Car,
+  Footprints,
+  Navigation2
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
-import { Progress } from "@/components/ui/progress";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 // Mock data types
 type PrecisionLevel = "high" | "medium" | "low" | "none";
@@ -39,6 +41,9 @@ export default function Home() {
   const [callDuration, setCallDuration] = useState(0);
   const [precision, setPrecision] = useState<PrecisionLevel>("none");
   const [confidenceScore, setConfidenceScore] = useState(0);
+  const [transportMode, setTransportMode] = useState("walking");
+  const [userLocation, setUserLocation] = useState<{lat: number, lon: number} | null>(null);
+  const [isLocating, setIsLocating] = useState(false);
   
   const [messages, setMessages] = useState<AgentMessage[]>([
     {
@@ -81,6 +86,21 @@ export default function Home() {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  const handleGeolocation = () => {
+    setIsLocating(true);
+    // Simulate geolocation delay
+    setTimeout(() => {
+      setUserLocation({ lat: 40.4168, lon: -3.7038 }); // Madrid central
+      setIsLocating(false);
+      setMessages(prev => [...prev, {
+        id: "sys-loc",
+        role: "system",
+        content: `Ubicación actual detectada: 40.4168° N, 3.7038° W`,
+        timestamp: new Date()
+      }]);
+    }, 1500);
   };
 
   const startSimulation = () => {
@@ -202,14 +222,14 @@ export default function Home() {
             </div>
             <h1 className="font-bold tracking-tight text-lg">GeoAgent AI</h1>
             <Badge variant="outline" className="ml-2 bg-primary/5 text-primary border-primary/20 text-[10px] uppercase tracking-wider">
-              Catastro Mode
+              Modo Catastro
             </Badge>
           </div>
           
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2 text-sm text-muted-foreground font-mono">
               <Activity className="w-4 h-4" />
-              <span>System Status: <span className="text-emerald-500">Online</span></span>
+              <span>Estado: <span className="text-emerald-500">En línea</span></span>
             </div>
           </div>
         </div>
@@ -237,26 +257,57 @@ export default function Home() {
                 <h2 className="text-xl font-bold mb-1 font-mono tracking-tight">
                   {callActive ? formatTime(callDuration) : "00:00"}
                 </h2>
-                <p className="text-sm text-muted-foreground mb-6">
+                <p className="text-sm text-muted-foreground mb-4">
                   {callActive ? "Enlace de voz activo" : "Esperando conexión entrante"}
                 </p>
 
-                <div className="flex gap-3 w-full">
-                  {!callActive ? (
-                    <Button onClick={startSimulation} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-medium" data-testid="button-start-call">
-                      <Phone className="w-4 h-4 mr-2" /> Simular Llamada
-                    </Button>
-                  ) : (
-                    <Button onClick={stopSimulation} variant="destructive" className="w-full font-medium shadow-[0_0_10px_rgba(var(--destructive),0.3)]" data-testid="button-end-call">
-                      <Phone className="w-4 h-4 mr-2 rotate-[135deg]" /> Finalizar
-                    </Button>
-                  )}
+                <div className="w-full space-y-3">
+                  <div className="flex flex-col gap-2">
+                    <span className="text-[10px] uppercase text-muted-foreground font-mono self-start ml-1">Modo de Transporte</span>
+                    <ToggleGroup 
+                      type="single" 
+                      value={transportMode} 
+                      onValueChange={(val) => val && setTransportMode(val)}
+                      className="justify-start w-full bg-background/50 p-1 rounded-md border border-border/50"
+                    >
+                      <ToggleGroupItem value="walking" className="flex-1 text-xs gap-2" data-testid="toggle-transport-walking">
+                        <Footprints className="w-3 h-3" /> Pie
+                      </ToggleGroupItem>
+                      <ToggleGroupItem value="driving" className="flex-1 text-xs gap-2" data-testid="toggle-transport-driving">
+                        <Car className="w-3 h-3" /> Vehículo
+                      </ToggleGroupItem>
+                    </ToggleGroup>
+                  </div>
+
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="w-full text-xs font-mono"
+                    onClick={handleGeolocation}
+                    disabled={isLocating}
+                    data-testid="button-locate-me"
+                  >
+                    <Navigation2 className={`w-3 h-3 mr-2 ${isLocating ? 'animate-spin' : ''}`} />
+                    {isLocating ? "Localizando..." : userLocation ? "Ubicación Actualizada" : "Localizar mi posición"}
+                  </Button>
+
+                  <div className="flex gap-3 w-full">
+                    {!callActive ? (
+                      <Button onClick={startSimulation} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-medium" data-testid="button-start-call">
+                        <Phone className="w-4 h-4 mr-2" /> Simular Llamada
+                      </Button>
+                    ) : (
+                      <Button onClick={stopSimulation} variant="destructive" className="w-full font-medium shadow-[0_0_10px_rgba(var(--destructive),0.3)]" data-testid="button-end-call">
+                        <Phone className="w-4 h-4 mr-2 rotate-[135deg]" /> Finalizar
+                      </Button>
+                    )}
+                  </div>
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="flex-1 border-border/50 shadow-sm flex flex-col glass-panel overflow-hidden min-h-[400px]">
+          <Card className="flex-1 border-border/50 shadow-sm flex flex-col glass-panel overflow-hidden min-h-[350px]">
             <CardHeader className="py-3 px-4 border-b border-border/50 bg-muted/20">
               <CardTitle className="text-sm font-medium flex items-center gap-2">
                 <Volume2 className="w-4 h-4 text-primary" /> Transcripción en Vivo
@@ -349,32 +400,42 @@ export default function Home() {
                 <TabsContent value="map" className="m-0 h-full p-0 relative min-h-[400px] map-grid-bg">
                   <div className="absolute inset-0 scan-line pointer-events-none"></div>
                   
-                  {precision === 'none' && (
+                  {precision === 'none' && !userLocation && (
                     <div className="absolute inset-0 flex items-center justify-center flex-col text-muted-foreground">
                       <Search className="w-12 h-12 mb-4 opacity-20" />
                       <p className="font-mono text-sm uppercase tracking-widest opacity-50">Esperando Coordenadas</p>
                     </div>
                   )}
 
-                  {precision !== 'none' && (
+                  {(precision !== 'none' || userLocation) && (
                     <div className="absolute inset-0 p-6 flex flex-col items-center justify-center">
                       {/* Abstract map representation */}
                       <div className="relative w-full max-w-lg aspect-video border border-border/40 rounded bg-card/40 backdrop-blur-sm overflow-hidden flex items-center justify-center">
                         <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_center,hsl(var(--primary))_1px,transparent_1px)] bg-[size:20px_20px]"></div>
                         
+                        {/* User Location indicator */}
+                        {userLocation && (
+                          <div className="absolute top-1/2 left-1/3 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
+                            <div className="w-3 h-3 bg-blue-500 rounded-full animate-pulse shadow-[0_0_10px_rgba(59,130,246,0.5)]"></div>
+                            <span className="text-[8px] font-mono mt-1 text-blue-500 bg-background/50 px-1">TU POSICIÓN</span>
+                          </div>
+                        )}
+
                         {/* Target reticle */}
-                        <div className={`relative flex items-center justify-center transition-all duration-1000 ${precision === 'high' ? 'scale-100' : 'scale-150 opacity-50'}`}>
-                          <div className={`absolute w-32 h-32 rounded-full border border-dashed ${precision === 'high' ? 'border-emerald-500/50' : 'border-primary/50'} animate-spin-slow`}></div>
-                          <div className={`absolute w-16 h-16 rounded-full border ${precision === 'high' ? 'border-emerald-500/30 bg-emerald-500/10' : 'border-primary/30 bg-primary/10'}`}></div>
-                          <MapPin className={`w-8 h-8 ${precision === 'high' ? 'text-emerald-500' : 'text-primary'}`} />
-                        </div>
+                        {precision !== 'none' && (
+                          <div className={`relative flex items-center justify-center transition-all duration-1000 ${precision === 'high' ? 'scale-100' : 'scale-150 opacity-50'}`}>
+                            <div className={`absolute w-32 h-32 rounded-full border border-dashed ${precision === 'high' ? 'border-emerald-500/50' : 'border-primary/50'} animate-spin-slow`}></div>
+                            <div className={`absolute w-16 h-16 rounded-full border ${precision === 'high' ? 'border-emerald-500/30 bg-emerald-500/10' : 'border-primary/30 bg-primary/10'}`}></div>
+                            <MapPin className={`w-8 h-8 ${precision === 'high' ? 'text-emerald-500' : 'text-primary'}`} />
+                          </div>
+                        )}
 
                         {/* Location Box */}
                         {precision === 'high' && (
                           <div className="absolute bottom-4 right-4 bg-background/90 backdrop-blur border border-emerald-500/30 p-3 rounded-md shadow-lg font-mono text-xs">
                             <div className="flex items-center gap-2 mb-1">
                               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                              <span className="text-emerald-500 font-bold">TARGET LOCKED</span>
+                              <span className="text-emerald-500 font-bold">OBJETIVO FIJADO</span>
                             </div>
                             <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-muted-foreground mt-2">
                               <span>LAT:</span> <span className="text-foreground">40.0632° N</span>
@@ -444,6 +505,13 @@ export default function Home() {
                           // LOG DE RESOLUCIÓN ESPACIAL
                         </div>
                         
+                        <div className="mb-2 text-blue-400">
+                          {userLocation ? `> GPS_INIT: (${userLocation.lat}, ${userLocation.lon})` : '> GPS_WAIT: Pendiente de señal...'}
+                        </div>
+                        <div className="mb-4 text-muted-foreground">
+                          {`> TRANSPORT_MODE: ${transportMode === 'walking' ? 'PEATONAL' : 'VEHÍCULO'}`}
+                        </div>
+
                         {precision === 'none' && (
                           <div className="text-muted-foreground/50 italic">Esperando variables de entrada para iniciar cálculo...</div>
                         )}
@@ -453,7 +521,7 @@ export default function Home() {
                             <div>&gt; INIT_SPATIAL_QUERY(municipality="Villaconejos")</div>
                             <div>&gt; ADD_CONSTRAINT(proximity="Supermercado Día")</div>
                             <div>&gt; ADD_CONSTRAINT(feature="Camino de tierra")</div>
-                            <div className="text-rose-400 mt-4">! WARN: Multiple matches found in radius (3). Requesting clarification...</div>
+                            <div className="text-rose-400 mt-4">! ADVERTENCIA: Múltiples coincidencias en radio (3). Solicitando aclaración...</div>
                           </div>
                         )}
 
@@ -462,12 +530,12 @@ export default function Home() {
                             <div>&gt; INIT_SPATIAL_QUERY(municipality="Villaconejos")</div>
                             <div>&gt; ADD_CONSTRAINT(proximity="Supermercado Día")</div>
                             <div>&gt; ADD_CONSTRAINT(feature="Camino de tierra")</div>
-                            <div className="text-amber-500">! WARN: Multiple matches found.</div>
+                            <div className="text-amber-500">! ADVERTENCIA: Múltiples coincidencias.</div>
                             <div className="mt-4">&gt; ADD_CONSTRAINT(parcel_type="independent")</div>
                             <div>&gt; ADD_CONSTRAINT(name="Finca de los Olivos")</div>
                             <div>&gt; ADD_CONSTRAINT(access="lateral_right_of_commerce")</div>
-                            <div className="text-emerald-500 font-bold mt-4">&gt; RESOLUTION_SUCCESS: Single parcel identified.</div>
-                            <div className="text-emerald-500">&gt; CONFIDENCE_SCORE: 0.88</div>
+                            <div className="text-emerald-500 font-bold mt-4">&gt; RESOLUCIÓN_ÉXITO: Parcela única identificada.</div>
+                            <div className="text-emerald-500">&gt; PUNTUACIÓN_CONFIANZA: 0.88</div>
                             <div className="text-emerald-500">&gt; GEO_HASH: ezjqb2</div>
                           </div>
                         )}

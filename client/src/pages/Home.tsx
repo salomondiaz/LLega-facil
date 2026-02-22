@@ -118,7 +118,7 @@ export default function Home() {
       {
         id: "ag-1",
         role: "agent",
-        content: "Hola, soy el Asistente de Localización Inmobiliaria. Indíqueme la dirección del inmueble o alguna referencia cercana como esquina, negocio, parcela o punto conocido.",
+        content: "Hola, soy el Asistente Inteligente de Localización Inmobiliaria de Alta Precisión. Indíqueme la dirección del inmueble o alguna referencia cercana como esquina, negocio, parcela o punto conocido.",
         timestamp: new Date()
       }
     ]);
@@ -146,12 +146,12 @@ export default function Home() {
         setMessages(prev => [...prev, {
           id: "sys-3",
           role: "system",
-          content: "Activando modo: Ubicación por contexto físico.",
+          content: "Activando modo: 🔍 Ubicación por contexto físico.",
           timestamp: new Date()
         }, {
           id: "ag-2",
           role: "agent",
-          content: "Entendido, zona rural de Villaconejos detrás del supermercado Día. Para precisar, ¿la casa es una parcela independiente o está dentro de una finca más grande? ¿Tiene algún nombre la finca?",
+          content: "Entendido, zona rural de Villaconejos detrás del supermercado Día. Para aplicar nuestra lógica espacial, ¿la casa está en alguna esquina? ¿es una parcela independiente o está dentro de una finca? ¿Tiene algún nombre la finca?",
           timestamp: new Date()
         }]);
 
@@ -181,7 +181,7 @@ export default function Home() {
             setMessages(prev => [...prev, {
               id: "ag-3",
               role: "agent",
-              content: "He identificado el inmueble. Corresponde a la edificación independiente dentro de la parcela 'Finca de los Olivos', situada inmediatamente detrás del supermercado Día, con acceso por el camino lateral derecho. Nivel de precisión alto. ¿Desea que registre estas coordenadas?",
+              content: "He identificado el inmueble con alta precisión. Se encuentra en la parcela situada detrás del supermercado Día, con acceso por la vía lateral derecha. Corresponde a la edificación principal de la 'Finca de los Olivos'. ¿Desea que registre estas coordenadas exactas?",
               timestamp: new Date()
             }]);
           }, 3000);

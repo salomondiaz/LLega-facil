@@ -29,103 +29,54 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 // Map container style
 const containerStyle = {
   width: '100%',
-  height: '100%'
+  height: '100%',
+  borderRadius: '8px'
 };
 
-// Default center (Villaconejos area or Madrid)
+// Default center (Villaconejos area)
 const defaultCenter = {
   lat: 40.0632,
   lng: -3.3765
 };
 
-// Dark mode map styles
+// Friendly Google Maps look
 const mapOptions = {
-  styles: [
-    { elementType: "geometry", stylers: [{ color: "#242f3e" }] },
-    { elementType: "labels.text.stroke", stylers: [{ color: "#242f3e" }] },
-    { elementType: "labels.text.fill", stylers: [{ color: "#746855" }] },
-    {
-      featureType: "administrative.locality",
-      elementType: "labels.text.fill",
-      stylers: [{ color: "#d59563" }],
-    },
-    {
-      featureType: "poi",
-      elementType: "labels.text.fill",
-      stylers: [{ color: "#d59563" }],
-    },
-    {
-      featureType: "poi.park",
-      elementType: "geometry",
-      stylers: [{ color: "#263c3f" }],
-    },
-    {
-      featureType: "poi.park",
-      elementType: "labels.text.fill",
-      stylers: [{ color: "#6b9a76" }],
-    },
-    {
-      featureType: "road",
-      elementType: "geometry",
-      stylers: [{ color: "#38414e" }],
-    },
-    {
-      featureType: "road",
-      elementType: "geometry.stroke",
-      stylers: [{ color: "#212a37" }],
-    },
-    {
-      featureType: "road",
-      elementType: "labels.text.fill",
-      stylers: [{ color: "#9ca5b3" }],
-    },
-    {
-      featureType: "road.highway",
-      elementType: "geometry",
-      stylers: [{ color: "#746855" }],
-    },
-    {
-      featureType: "road.highway",
-      elementType: "geometry.stroke",
-      stylers: [{ color: "#1f2835" }],
-    },
-    {
-      featureType: "road.highway",
-      elementType: "labels.text.fill",
-      stylers: [{ color: "#f3d19c" }],
-    },
-    {
-      featureType: "transit",
-      elementType: "geometry",
-      stylers: [{ color: "#2f3948" }],
-    },
-    {
-      featureType: "transit.station",
-      elementType: "labels.text.fill",
-      stylers: [{ color: "#d59563" }],
-    },
-    {
-      featureType: "water",
-      elementType: "geometry",
-      stylers: [{ color: "#17263c" }],
-    },
-    {
-      featureType: "water",
-      elementType: "labels.text.fill",
-      stylers: [{ color: "#515c6d" }],
-    },
-    {
-      featureType: "water",
-      elementType: "labels.text.stroke",
-      stylers: [{ color: "#17263c" }],
-    },
-  ],
-  disableDefaultUI: true,
+  disableDefaultUI: false,
   zoomControl: true,
+  mapTypeControl: true,
+  scaleControl: true,
+  streetViewControl: true,
+  rotateControl: true,
+  fullscreenControl: true,
+  mapTypeId: 'roadmap',
+  styles: [], 
 };
 
-// Mock data types
-type PrecisionLevel = "high" | "medium" | "low" | "none";
+// Mock parcel data
+const mockParcels = [
+  { 
+    id: "24B", 
+    lat: 40.0632, 
+    lng: -3.3765, 
+    address: "Calle de los Olivos, 12", 
+    zip: "28390", 
+    municipality: "Villaconejos (Madrid)", 
+    catastral: "1234567VK0123S0001BT",
+    area: "245 m²",
+    use: "Residencial"
+  },
+  { 
+    id: "24A", 
+    lat: 40.0635, 
+    lng: -3.3760, 
+    address: "Calle de los Olivos, 10", 
+    zip: "28390", 
+    municipality: "Villaconejos (Madrid)", 
+    catastral: "7654321VK0123S0001AR",
+    area: "210 m²",
+    use: "Residencial"
+  },
+];
 
 interface AgentMessage {
   id: string;
@@ -138,12 +89,12 @@ interface AgentMessage {
 export default function Home() {
   const { isLoaded } = useJsApiLoader({
     id: 'google-map-script',
-    googleMapsApiKey: import.meta.env.VITE_GOOGLE_MAPS_API_KEY || ""
+    googleMapsApiKey: (import.meta as any).env.VITE_GOOGLE_MAPS_API_KEY || ""
   });
 
   const [callActive, setCallActive] = useState(false);
   const [callDuration, setCallDuration] = useState(0);
-  const [precision, setPrecision] = useState<PrecisionLevel>("none");
+  const [precision, setPrecision] = useState<"high" | "medium" | "low" | "none">("none");
   const [confidenceScore, setConfidenceScore] = useState(0);
   const [transportMode, setTransportMode] = useState("walking");
   const [userLocation, setUserLocation] = useState<{lat: number, lng: number} | null>(null);
@@ -173,7 +124,6 @@ export default function Home() {
     }
   });
 
-  // Call timer effect
   useEffect(() => {
     let interval: NodeJS.Timeout;
     if (callActive) {
@@ -194,9 +144,8 @@ export default function Home() {
 
   const handleGeolocation = () => {
     setIsLocating(true);
-    // Simulate geolocation delay
     setTimeout(() => {
-      setUserLocation({ lat: 40.4168, lng: -3.7038 }); // Madrid central
+      setUserLocation({ lat: 40.4168, lng: -3.7038 });
       setIsLocating(false);
       setMessages(prev => [...prev, {
         id: "sys-loc",
@@ -227,7 +176,6 @@ export default function Home() {
       }
     ]);
 
-    // Simulate user response after 3 seconds
     setTimeout(() => {
       setMessages(prev => [...prev, {
         id: "usr-1",
@@ -245,7 +193,6 @@ export default function Home() {
       setConfidenceScore(35);
       setPrecision("low");
 
-      // Simulate agent response
       setTimeout(() => {
         setMessages(prev => [...prev, {
           id: "sys-3",
@@ -259,7 +206,6 @@ export default function Home() {
           timestamp: new Date()
         }]);
 
-        // Simulate user response
         setTimeout(() => {
           setMessages(prev => [...prev, {
             id: "usr-2",
@@ -280,7 +226,6 @@ export default function Home() {
           setConfidenceScore(88);
           setPrecision("high");
 
-          // Final agent resolution
           setTimeout(() => {
             setMessages(prev => [...prev, {
               id: "ag-3",
@@ -289,10 +234,8 @@ export default function Home() {
               timestamp: new Date()
             }]);
           }, 3000);
-
         }, 4000);
       }, 2500);
-
     }, 3000);
   };
 
@@ -306,7 +249,7 @@ export default function Home() {
     }]);
   };
 
-  const getPrecisionColor = (level: PrecisionLevel) => {
+  const getPrecisionColor = (level: "high" | "medium" | "low" | "none") => {
     switch(level) {
       case "high": return "text-emerald-500 bg-emerald-500/10 border-emerald-500/20";
       case "medium": return "text-amber-500 bg-amber-500/10 border-amber-500/20";
@@ -317,7 +260,6 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col font-sans text-foreground">
-      {/* Top Navigation / Header */}
       <header className="border-b border-border/50 bg-card/50 backdrop-blur-sm sticky top-0 z-10">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -329,7 +271,6 @@ export default function Home() {
               Modo Catastro
             </Badge>
           </div>
-          
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2 text-sm text-muted-foreground font-mono">
               <Activity className="w-4 h-4" />
@@ -340,8 +281,6 @@ export default function Home() {
       </header>
 
       <main className="flex-1 container mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
-        
-        {/* Left Column: Call Interface & Chat */}
         <div className="lg:col-span-4 flex flex-col gap-4">
           <Card className="border-border/50 shadow-sm glass-panel">
             <CardContent className="p-4">
@@ -357,53 +296,29 @@ export default function Home() {
                     </span>
                   )}
                 </div>
-                
                 <h2 className="text-xl font-bold mb-1 font-mono tracking-tight text-foreground">
                   {callActive ? formatTime(callDuration) : "00:00"}
                 </h2>
                 <p className="text-sm text-muted-foreground mb-4">
                   {callActive ? "Enlace de voz activo" : "Esperando conexión entrante"}
                 </p>
-
                 <div className="w-full space-y-3">
                   <div className="flex flex-col gap-2">
                     <span className="text-[10px] uppercase text-muted-foreground font-mono self-start ml-1">Modo de Transporte</span>
-                    <ToggleGroup 
-                      type="single" 
-                      value={transportMode} 
-                      onValueChange={(val) => val && setTransportMode(val)}
-                      className="justify-start w-full bg-background/50 p-1 rounded-md border border-border/50"
-                    >
-                      <ToggleGroupItem value="walking" className="flex-1 text-xs gap-2" data-testid="toggle-transport-walking">
-                        <Footprints className="w-3 h-3" /> Pie
-                      </ToggleGroupItem>
-                      <ToggleGroupItem value="driving" className="flex-1 text-xs gap-2" data-testid="toggle-transport-driving">
-                        <Car className="w-3 h-3" /> Vehículo
-                      </ToggleGroupItem>
+                    <ToggleGroup type="single" value={transportMode} onValueChange={(val) => val && setTransportMode(val)} className="justify-start w-full bg-background/50 p-1 rounded-md border border-border/50">
+                      <ToggleGroupItem value="walking" className="flex-1 text-xs gap-2"><Footprints className="w-3 h-3" /> Pie</ToggleGroupItem>
+                      <ToggleGroupItem value="driving" className="flex-1 text-xs gap-2"><Car className="w-3 h-3" /> Vehículo</ToggleGroupItem>
                     </ToggleGroup>
                   </div>
-
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    className="w-full text-xs font-mono"
-                    onClick={handleGeolocation}
-                    disabled={isLocating}
-                    data-testid="button-locate-me"
-                  >
+                  <Button variant="outline" size="sm" className="w-full text-xs font-mono" onClick={handleGeolocation} disabled={isLocating}>
                     <Navigation2 className={`w-3 h-3 mr-2 ${isLocating ? 'animate-spin' : ''}`} />
                     {isLocating ? "Localizando..." : userLocation ? "Ubicación Actualizada" : "Localizar mi posición"}
                   </Button>
-
                   <div className="flex gap-3 w-full">
                     {!callActive ? (
-                      <Button onClick={startSimulation} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-medium" data-testid="button-start-call">
-                        <Phone className="w-4 h-4 mr-2" /> Simular Llamada
-                      </Button>
+                      <Button onClick={startSimulation} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-medium"><Phone className="w-4 h-4 mr-2" /> Simular Llamada</Button>
                     ) : (
-                      <Button onClick={stopSimulation} variant="destructive" className="w-full font-medium shadow-[0_0_10px_rgba(var(--destructive),0.3)]" data-testid="button-end-call">
-                        <Phone className="w-4 h-4 mr-2 rotate-[135deg]" /> Finalizar
-                      </Button>
+                      <Button onClick={stopSimulation} variant="destructive" className="w-full font-medium shadow-[0_0_10px_rgba(var(--destructive),0.3)]"><Phone className="w-4 h-4 mr-2 rotate-[135deg]" /> Finalizar</Button>
                     )}
                   </div>
                 </div>
@@ -423,16 +338,10 @@ export default function Home() {
                   <div key={idx} className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}>
                     {msg.role === 'system' ? (
                       <div className="w-full flex items-center justify-center my-2">
-                        <span className="text-[10px] uppercase tracking-widest font-mono text-muted-foreground bg-muted px-2 py-1 rounded">
-                          {msg.content}
-                        </span>
+                        <span className="text-[10px] uppercase tracking-widest font-mono text-muted-foreground bg-muted px-2 py-1 rounded">{msg.content}</span>
                       </div>
                     ) : (
-                      <div className={`max-w-[85%] rounded-lg p-3 text-sm ${
-                        msg.role === 'user' 
-                          ? 'bg-primary text-primary-foreground rounded-tr-sm shadow-md' 
-                          : 'bg-muted/80 text-foreground border border-border/50 rounded-tl-sm'
-                      }`}>
+                      <div className={`max-w-[85%] rounded-lg p-3 text-sm ${msg.role === 'user' ? 'bg-primary text-primary-foreground rounded-tr-sm shadow-md' : 'bg-muted/80 text-foreground border border-border/50 rounded-tl-sm'}`}>
                         <div className="flex items-center gap-2 mb-1 opacity-70 text-xs">
                           {msg.role === 'agent' ? <Crosshair className="w-3 h-3" /> : <Phone className="w-3 h-3" />}
                           <span className="font-mono">{msg.timestamp.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'})}</span>
@@ -447,10 +356,7 @@ export default function Home() {
           </Card>
         </div>
 
-        {/* Right Column: Extracted Data & Map Dashboard */}
         <div className="lg:col-span-8 flex flex-col gap-4">
-          
-          {/* Top Info Bar */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Card className="border-border/50 glass-panel p-4">
               <div className="flex flex-col">
@@ -464,7 +370,6 @@ export default function Home() {
                 </div>
               </div>
             </Card>
-            
             <Card className="border-border/50 glass-panel p-4 md:col-span-2">
               <div className="flex flex-col">
                 <div className="flex justify-between items-center mb-2">
@@ -472,12 +377,7 @@ export default function Home() {
                   <span className="text-xs font-mono data-value text-foreground">{confidenceScore}%</span>
                 </div>
                 <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
-                  <div 
-                    className={`h-full transition-all duration-1000 ease-out ${
-                      confidenceScore > 75 ? 'bg-emerald-500' : confidenceScore > 40 ? 'bg-amber-500' : 'bg-primary'
-                    }`}
-                    style={{ width: `${confidenceScore}%` }}
-                  />
+                  <div className={`h-full transition-all duration-1000 ease-out ${confidenceScore > 75 ? 'bg-emerald-500' : confidenceScore > 40 ? 'bg-amber-500' : 'bg-primary'}`} style={{ width: `${confidenceScore}%` }} />
                 </div>
               </div>
             </Card>
@@ -487,11 +387,10 @@ export default function Home() {
             <Tabs defaultValue="map" className="w-full h-full flex flex-col">
               <div className="px-4 py-2 border-b border-border/50 bg-muted/20 flex items-center justify-between">
                 <TabsList className="bg-muted/50 border border-border/50">
-                  <TabsTrigger value="map" className="text-xs"><MapPin className="w-3 h-3 mr-1"/> Mapa / Raster</TabsTrigger>
+                  <TabsTrigger value="map" className="text-xs"><MapPin className="w-3 h-3 mr-1"/> Mapa / Catastro</TabsTrigger>
                   <TabsTrigger value="data" className="text-xs"><Layers className="w-3 h-3 mr-1"/> Datos Extraídos</TabsTrigger>
                   <TabsTrigger value="logic" className="text-xs"><CornerUpRight className="w-3 h-3 mr-1"/> Lógica Espacial</TabsTrigger>
                 </TabsList>
-                
                 <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground">
                   <Compass className="w-3 h-3 animate-spin-slow" style={{ animationDuration: '8s'}}/>
                   <span>EPSG:25830</span>
@@ -499,37 +398,15 @@ export default function Home() {
               </div>
 
               <div className="flex-1 relative">
-                
-                {/* Map View Tab */}
                 <TabsContent value="map" className="m-0 h-full p-0 relative min-h-[400px]">
                   {isLoaded ? (
-                    <GoogleMap
-                      mapContainerStyle={containerStyle}
-                      center={userLocation || defaultCenter}
-                      zoom={precision === 'high' ? 18 : 14}
-                      options={mapOptions}
-                    >
+                    <GoogleMap mapContainerStyle={containerStyle} center={userLocation || defaultCenter} zoom={precision === 'high' ? 19 : 14} options={mapOptions}>
                       {userLocation && (
-                        <Marker 
-                          position={userLocation}
-                          icon={{
-                            path: google.maps.SymbolPath.CIRCLE,
-                            scale: 7,
-                            fillColor: "#3b82f6",
-                            fillOpacity: 1,
-                            strokeWeight: 2,
-                            strokeColor: "#ffffff",
-                          }}
-                        />
+                        <Marker position={userLocation} icon={{ path: (window as any).google?.maps?.SymbolPath?.CIRCLE || "", scale: 8, fillColor: "#3b82f6", fillOpacity: 1, strokeWeight: 2, strokeColor: "#ffffff" }} />
                       )}
-                      {precision === 'high' && (
-                        <Marker 
-                          position={defaultCenter}
-                          icon={{
-                            url: "https://maps.google.com/mapfiles/ms/icons/red-dot.png"
-                          }}
-                        />
-                      )}
+                      {precision === 'high' && mockParcels.map(parcel => (
+                        <Marker key={parcel.id} position={{ lat: parcel.lat, lng: parcel.lng }} label={{ text: parcel.id, color: "white", fontSize: "10px", fontWeight: "bold" }} />
+                      ))}
                     </GoogleMap>
                   ) : (
                     <div className="absolute inset-0 flex items-center justify-center flex-col text-muted-foreground bg-muted/20">
@@ -538,61 +415,70 @@ export default function Home() {
                     </div>
                   )}
 
-                  {/* Overlay scanline effects */}
-                  <div className="absolute inset-0 scan-line pointer-events-none z-10 opacity-20"></div>
-
                   {precision === 'high' && (
-                    <div className="absolute bottom-4 right-4 z-20 bg-background/90 backdrop-blur border border-emerald-500/30 p-3 rounded-md shadow-lg font-mono text-xs">
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                        <span className="text-emerald-500 font-bold">OBJETIVO FIJADO</span>
+                    <div className="absolute top-4 right-4 z-20 w-72 bg-white/95 backdrop-blur border border-slate-200 p-4 rounded-lg shadow-2xl animate-in fade-in slide-in-from-top-4 duration-500">
+                      <div className="flex items-center justify-between mb-3">
+                        <div className="flex items-center gap-2">
+                          <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></div>
+                          <h4 className="font-bold text-xs uppercase tracking-wider text-slate-800">Ficha Catastral Real</h4>
+                        </div>
+                        <Badge variant="outline" className="text-[9px] h-4 border-slate-300">Oficial</Badge>
                       </div>
-                      <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-muted-foreground mt-2">
-                        <span>LAT:</span> <span className="text-foreground">40.0632° N</span>
-                        <span>LON:</span> <span className="text-foreground">-3.3765° W</span>
-                        <span>PARCELA:</span> <span className="text-foreground">24B</span>
+                      <div className="space-y-2.5 text-xs text-slate-700">
+                        <div className="flex justify-between items-center border-b border-slate-100 pb-1.5">
+                          <span className="text-slate-500">Ref. Catastral:</span>
+                          <span className="font-mono bg-blue-50 text-blue-700 px-2 py-0.5 rounded text-[10px] font-bold">1234567VK0123S0001BT</span>
+                        </div>
+                        <div className="flex justify-between border-b border-slate-100 pb-1.5">
+                          <span className="text-slate-500">Localización:</span>
+                          <span className="font-bold text-right">Calle Olivos 12, Villaconejos</span>
+                        </div>
+                        <div className="flex justify-between border-b border-slate-100 pb-1.5">
+                          <span className="text-slate-500">Cód. Postal:</span>
+                          <span className="font-bold">28390</span>
+                        </div>
+                        <div className="flex justify-between border-b border-slate-100 pb-1.5">
+                          <span className="text-slate-500">Superficie:</span>
+                          <span className="font-bold">245 m²</span>
+                        </div>
+                        <div className="flex justify-between border-b border-slate-100 pb-1.5">
+                          <span className="text-slate-500">Uso:</span>
+                          <span className="font-bold">Residencial</span>
+                        </div>
+                        <div className="pt-1 flex items-start gap-2 text-[10px] text-blue-600 bg-blue-50 p-2 rounded border border-blue-100">
+                          <Info className="w-3.5 h-3.5 mt-0.5 shrink-0" />
+                          <span>Datos obtenidos de la Sede Electrónica del Catastro mediante GeoAgent AI.</span>
+                        </div>
                       </div>
                     </div>
                   )}
                 </TabsContent>
 
-                {/* Extracted Data Tab */}
                 <TabsContent value="data" className="m-0 h-full p-4 overflow-y-auto">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-4">
                       <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground border-b border-border/50 pb-2">Datos Principales</h3>
-                      
                       <div className="space-y-3">
                         <div>
                           <label className="text-xs text-muted-foreground block mb-1">Municipio</label>
-                          <div className="bg-muted/30 border border-border/50 rounded px-3 py-2 text-sm font-mono data-value min-h-9 text-foreground">
-                            {extractedData.municipality || <span className="opacity-30">N/A</span>}
-                          </div>
+                          <div className="bg-muted/30 border border-border/50 rounded px-3 py-2 text-sm font-mono min-h-9 text-foreground">{extractedData.municipality || <span className="opacity-30">N/A</span>}</div>
                         </div>
                         <div>
                           <label className="text-xs text-muted-foreground block mb-1">Dirección Conocida</label>
-                          <div className="bg-muted/30 border border-border/50 rounded px-3 py-2 text-sm font-mono data-value min-h-9 text-foreground">
-                            {extractedData.knownAddress || <span className="opacity-30">N/A</span>}
-                          </div>
+                          <div className="bg-muted/30 border border-border/50 rounded px-3 py-2 text-sm font-mono min-h-9 text-foreground">{extractedData.knownAddress || <span className="opacity-30">N/A</span>}</div>
                         </div>
                         <div>
                           <label className="text-xs text-muted-foreground block mb-1">Referencias Físicas</label>
                           <div className="bg-muted/30 border border-border/50 rounded px-3 py-2 min-h-[80px]">
                             {extractedData.references.length > 0 ? (
-                              <ul className="list-disc list-inside text-sm font-mono data-value pl-2 text-foreground">
-                                {extractedData.references.map((r, i) => <li key={i}>{r}</li>)}
-                              </ul>
-                            ) : (
-                              <span className="opacity-30 text-sm font-mono text-primary">N/A</span>
-                            )}
+                              <ul className="list-disc list-inside text-sm font-mono pl-2 text-foreground">{extractedData.references.map((r, i) => <li key={i}>{r}</li>)}</ul>
+                            ) : ( <span className="opacity-30 text-sm font-mono text-primary">N/A</span> )}
                           </div>
                         </div>
                       </div>
                     </div>
-
                     <div className="space-y-4">
                       <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground border-b border-border/50 pb-2">Contexto Urbanístico</h3>
-                      
                       <div className="grid grid-cols-2 gap-3">
                         <ContextCard label="Parcela Independiente" value={extractedData.context.independentParcel} type="boolean" />
                         <ContextCard label="En Esquina" value={extractedData.context.corner} type="boolean" />
@@ -603,40 +489,20 @@ export default function Home() {
                   </div>
                 </TabsContent>
 
-                {/* Spatial Logic Tab */}
                 <TabsContent value="logic" className="m-0 h-full p-4">
                   <div className="space-y-6">
                     <div className="flex items-center gap-4 p-4 border border-border/50 rounded-lg bg-primary/5">
-                      <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center border border-primary/20">
-                        <Compass className="w-6 h-6 text-primary" />
-                      </div>
+                      <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center border border-primary/20"><Compass className="w-6 h-6 text-primary" /></div>
                       <div>
                         <h4 className="font-bold text-sm text-foreground">Algoritmo de Triangulación Contextual</h4>
                         <p className="text-xs text-muted-foreground">Cruzando referencias de toponimia local con bases de datos catastrales.</p>
                       </div>
                     </div>
-
                     <div className="grid grid-cols-1 gap-4">
-                      <LogicStep 
-                        active={extractedData.municipality !== ""} 
-                        title="1. Delimitación Administrativa" 
-                        desc="Identificando límites municipales y zonas de extrarradio." 
-                      />
-                      <LogicStep 
-                        active={extractedData.references.length > 0} 
-                        title="2. Análisis de Referencias de Terceros" 
-                        desc="Localizando puntos de interés (POIs) sociales conocidos." 
-                      />
-                      <LogicStep 
-                        active={extractedData.context.independentParcel !== null} 
-                        title="3. Validación de Topología de Parcela" 
-                        desc="Confirmando estructura física de la edificación y accesos." 
-                      />
-                      <LogicStep 
-                        active={precision === 'high'} 
-                        title="4. Geocodificación Final" 
-                        desc="Asignación de coordenadas EPSG:25830 de alta precisión." 
-                      />
+                      <LogicStep active={extractedData.municipality !== ""} title="1. Delimitación Administrativa" desc="Identificando límites municipales y zonas de extrarradio." />
+                      <LogicStep active={extractedData.references.length > 0} title="2. Análisis de Referencias de Terceros" desc="Localizando puntos de interés (POIs) sociales conocidos." />
+                      <LogicStep active={extractedData.context.independentParcel !== null} title="3. Validación de Topología de Parcela" desc="Confirmando estructura física de la edificación y accesos." />
+                      <LogicStep active={precision === 'high'} title="4. Geocodificación Final" desc="Asignación de coordenadas EPSG:25830 de alta precisión." />
                     </div>
                   </div>
                 </TabsContent>
@@ -658,14 +524,10 @@ function ContextCard({ label, value, type }: { label: string, value: any, type: 
         {type === 'boolean' ? (
           <>
             <div className={`w-2 h-2 rounded-full ${value ? 'bg-emerald-500 shadow-[0_0_5px_rgba(16,185,129,0.5)]' : value === false ? 'bg-rose-500' : 'bg-muted'}`}></div>
-            <span className={`text-xs font-bold font-mono ${!isAvailable ? 'opacity-30' : 'text-foreground'}`}>
-              {value === true ? 'SÍ' : value === false ? 'NO' : '---'}
-            </span>
+            <span className={`text-xs font-bold font-mono ${!isAvailable ? 'opacity-30' : 'text-foreground'}`}>{value === true ? 'SÍ' : value === false ? 'NO' : '---'}</span>
           </>
         ) : (
-          <span className={`text-xs font-bold font-mono truncate ${!isAvailable ? 'opacity-30' : 'text-foreground'}`}>
-            {value || '---'}
-          </span>
+          <span className={`text-xs font-bold font-mono truncate ${!isAvailable ? 'opacity-30' : 'text-foreground'}`}>{value || '---'}</span>
         )}
       </div>
     </div>
@@ -676,9 +538,7 @@ function LogicStep({ active, title, desc }: { active: boolean, title: string, de
   return (
     <div className={`p-4 rounded-lg border transition-all duration-500 ${active ? 'border-primary/30 bg-primary/5' : 'border-border/50 opacity-40 grayscale'}`}>
       <div className="flex items-center gap-3 mb-1">
-        <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${active ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>
-          {active ? <CheckCircle2 className="w-3 h-3" /> : '•'}
-        </div>
+        <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${active ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>{active ? <CheckCircle2 className="w-3 h-3" /> : '•'}</div>
         <h5 className="text-xs font-bold text-foreground">{title}</h5>
       </div>
       <p className="text-[11px] text-muted-foreground ml-8">{desc}</p>

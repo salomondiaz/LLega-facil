@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { GoogleMap, useJsApiLoader, Marker } from '@react-google-maps/api';
+import { GoogleMap, useJsApiLoader, Marker, Polygon } from '@react-google-maps/api';
 import { 
   MapPin, 
   Phone, 
@@ -39,7 +39,7 @@ const defaultCenter = {
   lng: -3.3765
 };
 
-// Friendly Google Maps look
+// Default map options for a Google Maps "friendly" look
 const mapOptions = {
   disableDefaultUI: false,
   zoomControl: true,
@@ -48,8 +48,8 @@ const mapOptions = {
   streetViewControl: true,
   rotateControl: true,
   fullscreenControl: true,
-  mapTypeId: 'roadmap',
-  styles: [], 
+  mapTypeId: 'satellite', // Satellite is necessary to see the actual terrain and parcel boundaries
+  tilt: 45,
 };
 
 // Mock parcel data
@@ -99,6 +99,47 @@ export default function Home() {
   const [transportMode, setTransportMode] = useState("walking");
   const [userLocation, setUserLocation] = useState<{lat: number, lng: number} | null>(null);
   const [isLocating, setIsLocating] = useState(false);
+  const [searchInput, setSearchInput] = useState("");
+  const [isListening, setIsListening] = useState(false);
+
+  // New Search Handler
+  const handleSearch = (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (!searchInput.trim()) return;
+    
+    setMessages(prev => [...prev, {
+      id: `usr-search-${Date.now()}`,
+      role: "user",
+      content: `Buscando dirección: ${searchInput}`,
+      timestamp: new Date()
+    }]);
+    
+    // Simulate search logic
+    setTimeout(() => {
+      setMessages(prev => [...prev, {
+        id: `sys-search-${Date.now()}`,
+        role: "system",
+        content: `Analizando catastro para: ${searchInput}...`,
+        timestamp: new Date()
+      }]);
+      setPrecision("medium");
+      setConfidenceScore(65);
+      setSearchInput("");
+    }, 1000);
+  };
+
+  const toggleMicrophone = () => {
+    setIsListening(!isListening);
+    if (!isListening) {
+      // Simulate voice start
+      setMessages(prev => [...prev, {
+        id: `sys-mic-${Date.now()}`,
+        role: "system",
+        content: "Micrófono activado. Escuchando...",
+        timestamp: new Date()
+      }]);
+    }
+  };
   
   const [messages, setMessages] = useState<AgentMessage[]>([
     {
@@ -271,6 +312,18 @@ export default function Home() {
               Modo Catastro
             </Badge>
           </div>
+          
+          <form onSubmit={handleSearch} className="hidden md:flex flex-1 max-w-md mx-8 relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <input 
+              type="text" 
+              placeholder="Buscar dirección o referencia catastral..." 
+              className="w-full bg-muted/50 border border-border/50 rounded-full py-2 pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+            />
+          </form>
+
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2 text-sm text-muted-foreground font-mono">
               <Activity className="w-4 h-4" />
@@ -286,10 +339,13 @@ export default function Home() {
             <CardContent className="p-4">
               <div className="flex flex-col items-center justify-center p-6 border border-dashed border-border rounded-lg bg-muted/30">
                 <div className="relative mb-4">
-                  <div className={`w-16 h-16 rounded-full flex items-center justify-center border-2 transition-colors duration-500 ${callActive ? 'bg-primary/10 border-primary shadow-[0_0_15px_rgba(var(--primary),0.5)]' : 'bg-muted border-border'}`}>
-                    <Mic className={`w-6 h-6 ${callActive ? 'text-primary animate-pulse' : 'text-muted-foreground'}`} />
-                  </div>
-                  {callActive && (
+                  <button 
+                    onClick={toggleMicrophone}
+                    className={`w-16 h-16 rounded-full flex items-center justify-center border-2 transition-all duration-300 ${isListening ? 'bg-rose-500 border-rose-600 shadow-[0_0_20px_rgba(244,63,94,0.5)]' : callActive ? 'bg-primary/10 border-primary shadow-[0_0_15px_rgba(var(--primary),0.5)]' : 'bg-muted border-border hover:border-primary/50'}`}
+                  >
+                    <Mic className={`w-6 h-6 ${isListening ? 'text-white animate-pulse' : callActive ? 'text-primary' : 'text-muted-foreground'}`} />
+                  </button>
+                  {(callActive || isListening) && (
                     <span className="absolute -top-1 -right-1 flex h-4 w-4">
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                       <span className="relative inline-flex rounded-full h-4 w-4 bg-emerald-500 border-2 border-background"></span>
@@ -405,7 +461,28 @@ export default function Home() {
                         <Marker position={userLocation} icon={{ path: (window as any).google?.maps?.SymbolPath?.CIRCLE || "", scale: 8, fillColor: "#3b82f6", fillOpacity: 1, strokeWeight: 2, strokeColor: "#ffffff" }} />
                       )}
                       {precision === 'high' && mockParcels.map(parcel => (
-                        <Marker key={parcel.id} position={{ lat: parcel.lat, lng: parcel.lng }} label={{ text: parcel.id, color: "white", fontSize: "10px", fontWeight: "bold" }} />
+                        <React.Fragment key={parcel.id}>
+                          <Marker 
+                            position={{ lat: parcel.lat, lng: parcel.lng }} 
+                            label={{ text: parcel.id, color: "white", fontSize: "10px", fontWeight: "bold" }} 
+                          />
+                          {/* Simulated Parcel Boundary */}
+                          <Polygon
+                            paths={[
+                              { lat: parcel.lat + 0.0002, lng: parcel.lng - 0.0002 },
+                              { lat: parcel.lat + 0.0002, lng: parcel.lng + 0.0002 },
+                              { lat: parcel.lat - 0.0002, lng: parcel.lng + 0.0002 },
+                              { lat: parcel.lat - 0.0002, lng: parcel.lng - 0.0002 },
+                            ]}
+                            options={{
+                              fillColor: "#3b82f6",
+                              fillOpacity: 0.2,
+                              strokeColor: "#3b82f6",
+                              strokeOpacity: 1,
+                              strokeWeight: 2,
+                            }}
+                          />
+                        </React.Fragment>
                       ))}
                     </GoogleMap>
                   ) : (
